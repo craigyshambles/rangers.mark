@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rangers Mark – Daily Guessing Game</title>
+  <style>
+    :root {
+      --rangers-blue: #0046ad;
+      --rangers-red: #e10600;
+      --bg-dark: #0b1d3a;
+      --white: #ffffff;
+      --green: #2ecc71;
+      --yellow: #f1c40f;
+      --grey: #7f8c8d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, var(--bg-dark), var(--rangers-blue));
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      text-align: center;
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+      letter-spacing: 1px;
+    }
+
+    .tagline {
+      text-align: center;
+      opacity: 0.85;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+      background: var(--rangers-red);
+      color: var(--white);
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .guesses {
+      margin-top: 20px;
+    }
+
+    .guess-row {
+      display: grid;
+      grid-template-columns: 1fr repeat(4, 28px);
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .cell {
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .correct { background: var(--green); }
+    .partial { background: var(--yellow); color: #000; }
+    .wrong { background: var(--grey); }
+
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.75rem;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>RANGERS MARK</h1>
+    <div class="tagline">Guess the Rangers player</div>
+
+    <input id="guessInput" placeholder="Enter Rangers player name" />
+    <button onclick="submitGuess()">Submit Guess</button>
+
+    <div class="guesses" id="guesses"></div>
+
+    <div class="footer">🔵 READY</div>
+  </div>
+
+  <script>
+    /* --- DAILY PLAYER (CHANGE DAILY OR FETCH FROM API) --- */
+    const dailyPlayer = {
+      name: "Ally McCoist",
+      nationality: "Scotland",
+      position: "Striker",
+      era: "1980s",
+      clubLegend: true
+    };
+
+    /* --- SAMPLE PLAYER DATASET --- */
+    const players = {
+      "Ally McCoist": { nationality: "Scotland", position: "Striker", era: "1980s", clubLegend: true },
+      "Barry Ferguson": { nationality: "Scotland", position: "Midfielder", era: "2000s", clubLegend: true },
+      "Allan McGregor": { nationality: "Scotland", position: "Goalkeeper", era: "2000s", clubLegend: true },
+      "James Tavernier": { nationality: "England", position: "Defender", era: "2010s", clubLegend: false }
+    };
+
+    function submitGuess() {
+      const input = document.getElementById("guessInput");
+      const name = input.value.trim();
+      if (!players[name]) return alert("Player not found in dataset");
+
+      const guess = players[name];
+      const row = document.createElement("div");
+      row.className = "guess-row";
+
+      row.innerHTML = `
+        <div>${name}</div>
+        <div class="cell ${compare(guess.nationality, dailyPlayer.nationality)}">N</div>
+        <div class="cell ${compare(guess.position, dailyPlayer.position)}">P</div>
+        <div class="cell ${compare(guess.era, dailyPlayer.era)}">E</div>
+        <div class="cell ${compare(guess.clubLegend, dailyPlayer.clubLegend)}">L</div>
+      `;
+
+      document.getElementById("guesses").prepend(row);
+      input.value = "";
+
+      if (name === dailyPlayer.name) {
+        setTimeout(() => alert("Correct! 🔵⚪️🔴"), 100);
+      }
+    }
+
+    function compare(a, b) {
+      if (a === b) return "correct";
+      if (typeof a === "string" && typeof b === "string") return "partial";
+      return "wrong";
+    }
+  </script>
+</body>
+</html>
